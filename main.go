@@ -20,6 +20,16 @@ func main() {
 	dbname := os.Getenv("DB_NAME")
 	dbuser := os.Getenv("DB_USER")
 	dbpassword := os.Getenv("DB_PASSWORD")
+	backupPath := os.Getenv("BACKUP_PATH")
+
+	// cria o caminho do backup caso não exista
+	if _, err := os.Stat(backupPath); os.IsNotExist(err) {
+		err := os.MkdirAll(backupPath, 0755)
+		
+		if err != nil {
+			log.Fatalf("Falha ao criar caminho de backup: %v", err)
+		}
+	}
 
 	// Comando para executar o pg_dump
 	cmd := exec.Command("docker", "exec", "-e", "PGPASSWORD=" + dbpassword, container, "pg_dump", "-U", dbuser, "-d", dbname)
@@ -37,7 +47,7 @@ func main() {
 
 	// data do backup com formato definido
 	now := time.Now().Format("2006-01-02_15-04-05")
-	filename := "_backup" + now + ".sql"
+	filename := backupPath + "/backup" + now + ".sql"
 
 	// cria o arquivo
 	err = os.WriteFile(filename, output, 0644)
